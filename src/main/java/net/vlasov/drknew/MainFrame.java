@@ -1,5 +1,7 @@
 package net.vlasov.drknew;
 
+import lombok.SneakyThrows;
+
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
@@ -13,119 +15,106 @@ import java.net.URL;
 
 public class MainFrame extends JFrame {
 
-    public static void main(String[] args) {
+    @SneakyThrows
+    public MainFrame() {
+        super("Durak");
 
-        SwingUtilities.invokeLater(() -> {
-            try {
-                JFrame main = new JFrame("Durak");
-                //Получаем объект Toolkit
-                Toolkit toolkit = Toolkit.getDefaultToolkit();
+        setSizeFactor(0.9f);
+        setResizable(true);
+        setFrameIcon("/images/icon.png");
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-                // Получаем размеры экрана
-                Dimension screenSize = toolkit.getScreenSize();
+        LayoutManager layout = new GridBagLayout();
+        JPanel panel = new JPanel(layout);
 
-                // Извлекаем ширину и высоту
-                int width = screenSize.width;
-                int height = screenSize.height;
-                main.setSize((int) (width * 0.9), (int) (height * 0.9));
+        // Добавляем картинку
+        URL imageURL = getClass().getResource("/images/joker.jpg");
+        if (imageURL != null) {
+            BufferedImage img = ImageIO.read(imageURL);
+            Image scaledImage = img.getScaledInstance(240, 400, Image.SCALE_SMOOTH);
+            ImageIcon imageIcon = new ImageIcon(scaledImage);
+            JLabel imageLabel = new JLabel(imageIcon);
+            imageLabel.setAlignmentX(SwingConstants.CENTER);
+            panel.add(imageLabel);
+        }
 
-                main.setResizable(true);
-                URL iconURL = MainFrame.class.getResource("/images/icon.png");
-                if (iconURL != null) {
-                    Image icon = ImageIO.read(iconURL);
-                    main.setIconImage(icon);
+        JPanel panel1 = new JPanel(new GridBagLayout());
+
+        JButton button = new JButton("Start");
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
+        button.setAlignmentY(Component.CENTER_ALIGNMENT);
+        button.setSize(30, 30);
+
+        panel1.add(button);
+
+        JButton switchLayoutButton = new JButton("Switch Layout");
+        panel1.add(switchLayoutButton);
+
+        JToggleButton toggleButton = new JToggleButton("Night");
+        toggleButton.setAlignmentX(Component.RIGHT_ALIGNMENT);
+
+        toggleButton.addItemListener(new ItemListener() {
+            @Override
+            public void itemStateChanged(ItemEvent e) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
+                    toggleButton.setText("Day");
+                    panel1.setBackground(Color.BLACK);
+                } else {
+                    toggleButton.setText("Night");
+                    panel1.setBackground(Color.WHITE);
                 }
-
-                main.setLocationRelativeTo(null);
-                main.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-                LayoutManager layout = new GridLayout(1, 2);
-                JPanel panel = new JPanel(layout);
-
-                // Добавляем картинку
-                URL imageURL = MainFrame.class.getResource("/images/joker.jpg");
-                if (imageURL != null) {
-                    BufferedImage img = ImageIO.read(imageURL);
-                    Image scaledImage = img.getScaledInstance(240, 400, Image.SCALE_SMOOTH);
-                    ImageIcon imageIcon = new ImageIcon(scaledImage);
-                    JLabel imageLabel = new JLabel(imageIcon);
-                    imageLabel.setAlignmentX(SwingConstants.CENTER);
-                    panel.add(imageLabel);
-                }
-
-
-                JLabel title = new JLabel("D ");
-                title.setFont(new Font("Arial", Font.BOLD, 32));
-                title.setAlignmentX(Component.CENTER_ALIGNMENT);
-                JButton button = new JButton("Start");
-                button.setAlignmentX(Component.CENTER_ALIGNMENT);
-                button.setAlignmentY(Component.CENTER_ALIGNMENT);
-                button.setSize(30, 30);
-
-                panel.add(title);
-                panel.add(button);
-
-                JButton switchLayoutButton = new JButton("Switch Layout");
-                panel.add(switchLayoutButton);
-
-
-                JToggleButton toggleButton = new JToggleButton("Night");
-//                toggleButton.setBackground(Color.BLACK);
-//                toggleButton.setForeground(Color.WHITE);
-                toggleButton.setAlignmentX(Component.RIGHT_ALIGNMENT);
-
-                toggleButton.addItemListener(new ItemListener() {
-                    @Override
-                    public void itemStateChanged(ItemEvent e) {
-
-                        if (e.getStateChange() == ItemEvent.SELECTED) {
-//                            toggleButton.setForeground(Color.WHITE);
-//                            toggleButton.setBackground(Color.BLACK);
-                            toggleButton.setText("Day");
-//                            title.setForeground(Color.BLACK);
-                            panel.setBackground(Color.BLACK);
-
-                        } else {
-//                            toggleButton.setForeground(Color.BLACK);
-//                            toggleButton.setBackground(Color.WHITE);
-                            toggleButton.setText("Night");
-//                            title.setForeground(Color.WHITE);
-                            panel.setBackground(Color.WHITE);
-                        }
-                        panel.repaint();
-                    }
-                });
-                panel.add(toggleButton);
-
-
-                main.add(panel);
-                switchLayoutButton.addActionListener(new ActionListener() {
-                    @Override
-                    public void actionPerformed(ActionEvent e) {
-                        panel.removeAll();
-
-                        panel.setLayout(new GridLayout(2, 1));
-
-                        JLabel title = new JLabel("Razdacha");
-                        title.setFont(new Font("Arial", Font.BOLD, 22));
-                        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-                        JButton button = new JButton("Begin");
-                        button.setAlignmentX(Component.CENTER_ALIGNMENT);
-                        button.setAlignmentY(Component.CENTER_ALIGNMENT);
-
-                        panel.add(title);
-                        panel.add(button);
-
-                        panel.revalidate();
-                        panel.repaint();
-                    }
-                });
-
-
-                main.setVisible(true);
-            } catch (IOException e) {
-                e.printStackTrace();
+                panel1.repaint();
             }
         });
+        panel1.add(toggleButton);
+
+        add(panel, BorderLayout.CENTER);
+        add(panel1, BorderLayout.EAST);
+
+        switchLayoutButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                panel1.removeAll();
+
+                panel1.setLayout(new GridLayout(2, 2));
+
+                JLabel title = new JLabel("Razdacha");
+                title.setFont(new Font("Arial", Font.BOLD, 22));
+                title.setAlignmentX(Component.CENTER_ALIGNMENT);
+                JButton button = new JButton("Begin");
+                button.setAlignmentX(Component.CENTER_ALIGNMENT);
+                button.setAlignmentY(Component.CENTER_ALIGNMENT);
+
+                panel1.add(title);
+                panel1.add(button);
+
+                panel1.revalidate();
+                panel1.repaint();
+            }
+        });
+
+        setVisible(true);
     }
+
+    private void setFrameIcon(String iconPath) throws IOException {
+        URL iconURL = getClass().getResource(iconPath);
+        if (iconURL != null) {
+            Image icon = ImageIO.read(iconURL);
+            setIconImage(icon);
+        }
+    }
+
+    private void setSizeFactor(float factor) {
+        Dimension screenSize = getScreenSize();
+        int width = screenSize.width;
+        int height = screenSize.height;
+        setSize((int) (width * factor), (int) (height * factor));
+    }
+
+    private Dimension getScreenSize() {
+        Toolkit toolkit = Toolkit.getDefaultToolkit();
+        return toolkit.getScreenSize();
+    }
+
 }
